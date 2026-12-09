@@ -11,7 +11,7 @@ on:
       - "docs/architecture/agentson-medlog-system-design.md"
       - ".github/workflows/agentson-medlog-integration.yml"
   push:
-    branches: [main]
+    branches: [main, feat/open-agentson-medlog-integration]
     paths:
       - "integrations/agentson_medlog/**"
       - "tests/test_agentson_medlog_integration.py"
