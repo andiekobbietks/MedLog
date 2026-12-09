@@ -35,7 +35,9 @@ jobs:
           git submodule update --init system
           git -C system submodule update --init schemas
       - name: Install upstream receiver dependencies
-        run: python -m pip install -e system/event-receiver
+        run: |
+          python -m pip install -e system/event-receiver
+          python -m pip install httpx
       - name: Test against the actual MedLog FastAPI receiver
         run: python -m unittest discover -s tests -p "test_agentson_medlog_reference_receiver.py" -v
       - name: Generate dry-run bundle
