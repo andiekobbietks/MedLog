@@ -32,7 +32,6 @@ jobs:
       - name: Initialise the MedLog reference receiver and its specification
         run: |
           git config --global url."https://github.com/".insteadOf "git@github.com:"
-          git config --global url."https://github.com/".insteadOf "ssh://git@github.com/"
           git submodule update --init system
           git -C system submodule update --init spec
       - name: Install upstream receiver dependencies
