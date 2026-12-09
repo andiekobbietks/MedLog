@@ -33,7 +33,7 @@ jobs:
         run: |
           git config --global url."https://github.com/".insteadOf "git@github.com:"
           git submodule update --init system
-          git -C system submodule update --init spec
+          git -C system submodule update --init schemas
       - name: Install upstream receiver dependencies
         run: python -m pip install -e system/event-receiver
       - name: Test against the actual MedLog FastAPI receiver
