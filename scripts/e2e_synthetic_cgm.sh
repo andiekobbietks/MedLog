@@ -22,6 +22,10 @@ if [[ ! -f ClickStack/docker-compose.yml || ! -f spec/openapi.yaml ]]; then
   echo "The pinned MedLog-system snapshot is incomplete: ClickStack or spec submodule missing." >&2
   exit 2
 fi
+echo "Preparing writable bind-mount directories for the non-root OTel Collector..."
+mkdir -p "$SYSTEM/.volumes/medlog-otelcol-queue" "$SYSTEM/.volumes/event-receiver-db"
+chmod 0777 "$SYSTEM/.volumes/medlog-otelcol-queue" "$SYSTEM/.volumes/event-receiver-db"
+
 echo "Starting the upstream MedLog receiver, OTel Collector and ClickHouse stack..."
 "${COMPOSE[@]}" up -d --build
 
