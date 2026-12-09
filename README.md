@@ -236,6 +236,18 @@ A clinical workflow may involve a device observation, an EHR record, a medical m
 
 AgentSON's contribution is the portable execution trace: which supported agent/runtime event occurred, what tools were invoked, what observations and outputs were recorded, and how the execution unfolded. MedLog's contribution is the medical-AI event structure: who or what interacted with the model, the target of the interaction, the inputs and artifacts, the model output, the downstream outcome and feedback.
 
+### The bigger opportunity
+
+The important distinction is:
+
+> **AgentSON records how the agent executed. MedLog records how medical AI interacted with the clinical workflow and what followed.**
+
+These are two connected, but different, questions. AgentSON is concerned with the execution path: the supported runtime events, model and tool interactions, observations, actions, outputs and their provenance. MedLog is concerned with the medical-AI event in its clinical setting: the model, user, target, inputs, artifacts, outputs, outcomes and feedback. The first helps reconstruct what the agent did; the second helps understand how medical AI participated in care-related work and what happened downstream.
+
+Together, they could make complex healthcare AI systems much more inspectable, including interactions that span multiple models, tools, devices and human decisions. For example, an encounter might begin with a device reading, continue through EHR retrieval and a medical model, invoke OCR or a guideline-search tool, produce a recommendation, receive clinician review and later be associated with a verified outcome. AgentSON could preserve the execution chain across supported agent runtimes, while MedLog could structure the medical-AI interactions and connect them to workflow context and outcomes.
+
+The opportunity is not simply to create a larger log. It is to connect **technical execution provenance** with **clinical workflow observability**, while preserving the distinction between machine-generated outputs, human decisions and verified outcomes. That distinction is essential for meaningful investigation, safety review, performance monitoring and governance.
+
 The potential is therefore **complementary observability at two levels**:
 
 - **Execution provenance:** what the agent and its tools did.
