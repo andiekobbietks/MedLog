@@ -5,6 +5,7 @@ on:
     paths:
       - "integrations/agentson_medlog/**"
       - "tests/test_agentson_medlog_integration.py"
+      - "tests/test_agentson_medlog_reference_receiver.py"
       - "examples/synthetic-cgm-session.agentson.json"
       - ".github/workflows/agentson-medlog-integration.yml"
   push:
@@ -28,5 +29,15 @@ jobs:
           python-version: "3.12"
       - name: Run contract and unhappy-path tests
         run: python -m unittest discover -s tests -p "test_agentson_medlog_integration.py" -v
+      - name: Initialise the MedLog reference receiver and its specification
+        run: |
+          git config --global url."https://github.com/".insteadOf "git@github.com:"
+          git config --global url."https://github.com/".insteadOf "ssh://git@github.com/"
+          git submodule update --init system
+          git -C system submodule update --init spec
+      - name: Install upstream receiver dependencies
+        run: python -m pip install -e system/event-receiver
+      - name: Test against the actual MedLog FastAPI receiver
+        run: python -m unittest discover -s tests -p "test_agentson_medlog_reference_receiver.py" -v
       - name: Generate dry-run bundle
         run: python -m integrations.agentson_medlog.demo --dry-run --readings 12 --seed 7
