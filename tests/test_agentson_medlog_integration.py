@@ -32,6 +32,17 @@ class ReceiverHandler(BaseHTTPRequestHandler):
         pass
 
 
+class UnauthorizedHandler(BaseHTTPRequestHandler):
+    def do_POST(self):
+        self.send_response(401)
+        self.send_header("Content-Type", "application/json")
+        self.end_headers()
+        self.wfile.write(b'{"code":"unauthorized","message":"invalid key"}')
+
+    def log_message(self, *_args):
+        pass
+
+
 class IntegrationContractTests(unittest.TestCase):
     def test_synthetic_session_is_agentson_v12_observation_stream(self):
         session = simulate_cgm(count=8, seed=12)
@@ -50,6 +61,17 @@ class IntegrationContractTests(unittest.TestCase):
 
         session = simulate_cgm()
         session["entries"][0]["data"]["synthetic"] = False
+        with self.assertRaises(ContractError):
+            validate_session(session)
+
+    def test_invalid_unit_and_out_of_order_samples_fail_closed(self):
+        session = simulate_cgm()
+        session["entries"][0]["data"]["unit"] = "mg/dL"
+        with self.assertRaises(ContractError):
+            validate_session(session)
+
+        session = simulate_cgm()
+        session["entries"][1]["timestamp"] = session["entries"][0]["timestamp"]
         with self.assertRaises(ContractError):
             validate_session(session)
 
@@ -90,6 +112,19 @@ class IntegrationContractTests(unittest.TestCase):
                 "/event/inference-start", "/event/internal-artifact", "/event/human-output"
             ])
             self.assertTrue(all(x[1] == "test-secret" for x in ReceiverHandler.received))
+        finally:
+            server.shutdown()
+            thread.join(timeout=2)
+            server.server_close()
+
+    def test_receiver_auth_failure_is_not_reported_as_success(self):
+        server = HTTPServer(("127.0.0.1", 0), UnauthorizedHandler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            event = build_medlog_events(simulate_cgm())["events"][0]
+            with self.assertRaisesRegex(DeliveryError, "HTTP 401"):
+                post_event(f"http://127.0.0.1:{server.server_port}", "wrong-key", event)
         finally:
             server.shutdown()
             thread.join(timeout=2)
