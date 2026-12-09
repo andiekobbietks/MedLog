@@ -157,6 +157,12 @@ To run code quality tools:
 make check                   # lockfile consistency + ruff lint/format
 ```
 
+## Maintainer research: MedLog and AgentSON
+
+This fork is a research-code workspace associated with the upstream [MedLog project](https://github.com/mims-harvard/MedLog). It is not the canonical MedLog specification or reference system. The protocol, research findings, deployment context, AgentSON development history, local-machine experiments, MedGemma 2 context and proposed interoperability boundary are documented in **[MedLog, AgentSON and the path from local experiments to medical-AI observability](docs/research/agentson-medlog-intersection.md)**.
+
+The central connection is event provenance across a workflow: MedLog focuses on medical-AI interactions and downstream outcomes; [AgentSON](https://github.com/andiekobbietks/AgentSON) focuses on portable records of supported agent execution events. They are complementary research directions, not interchangeable formats. No adapter, conformance claim or clinical integration is currently asserted.
+
 ## Development team
 
 MedLog is developed by a global team across 51 institutions and 11 countries. Learn more at **[medlogprotocol.ai](https://medlogprotocol.ai/)**. Authors who contributed to code in this repository include:
