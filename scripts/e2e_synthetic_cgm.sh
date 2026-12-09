@@ -4,11 +4,24 @@ set -Eeuo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SYSTEM="$ROOT/system"
 COMPOSE=(docker compose -f ClickStack/docker-compose.yml -f docker-compose.yml)
+MEDLOG_SYSTEM_REF="${MEDLOG_SYSTEM_REF:-ece10656b0a23de4a06caf6d774a9da0c3990c92}"
 export MEDLOG_API_KEY="${MEDLOG_API_KEY:-$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))')}"
 export MEDLOG_API_URL="${MEDLOG_API_URL:-http://localhost:5000}"
 export MEDLOG_E2E_TIMEOUT="${MEDLOG_E2E_TIMEOUT:-120}"
 
+if [[ ! -d "$SYSTEM/.git" ]]; then
+  echo "The MedLog-system submodule is missing. Run: git submodule update --init system" >&2
+  exit 2
+fi
+git -C "$SYSTEM" fetch origin "$MEDLOG_SYSTEM_REF"
+git -C "$SYSTEM" checkout --detach "$MEDLOG_SYSTEM_REF"
+git -C "$SYSTEM" submodule update --init --recursive
+
 cd "$SYSTEM"
+if [[ ! -f ClickStack/docker-compose.yml || ! -f spec/openapi.yaml ]]; then
+  echo "The pinned MedLog-system snapshot is incomplete: ClickStack or spec submodule missing." >&2
+  exit 2
+fi
 echo "Starting the upstream MedLog receiver, OTel Collector and ClickHouse stack..."
 "${COMPOSE[@]}" up -d --build
 
