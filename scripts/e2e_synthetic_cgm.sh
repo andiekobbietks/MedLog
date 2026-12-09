@@ -22,7 +22,7 @@ git -C "$SYSTEM" submodule update --init --recursive
 # when the compose file is absent instead of silently skipping the real stack.
 if [[ ! -f "$SYSTEM/ClickStack/docker-compose.yml" ]]; then
   rm -rf "$SYSTEM/ClickStack"
-  git clone --no-checkout https://github.com/ClickHouse/ClickStack.git "$SYSTEM/ClickStack"
+  git clone --depth 1 --no-checkout https://github.com/ClickHouse/ClickStack.git "$SYSTEM/ClickStack"
   git -C "$SYSTEM/ClickStack" checkout --detach 37e7be075c903a35901f079e53e6f46522c36326
 fi
 
