@@ -204,7 +204,7 @@ flowchart TB
   FILE --> MAP
 
   subgraph ML["MedLog · medical-AI event layer"]
-    NINE["Nine fields: header · model · user · target · inputs · artifacts · outputs · outcomes · feedback"]
+    NINE["Nine fields: model · user · target · inputs · artifacts · outputs · outcomes · metadata · feedback"]
     SPEC["MedLog specification and reference system"]
     OBS["Workflow analysis · performance · safety signals · drift · outcomes"]
     NINE --> SPEC --> OBS
@@ -233,6 +233,8 @@ flowchart TB
 ### Why this matters: from an agent trace to a clinical event history
 
 A clinical workflow may involve a device observation, an EHR record, a medical model, retrieval from a guideline library, one or more tool calls, a clinician's decision and a later outcome. A conventional chat transcript captures only a fraction of that chain.
+
+The proposed field-level mapping, correlation rules, privacy boundary, synthetic fixture and conformance plan are documented in **[AgentSON × MedLog interoperability contract (proposal v0.1)](docs/interoperability/agentson-medlog-mapping-v0.1.md)**. A synthetic event example is available at [examples/agentson-medlog-synthetic.json](examples/agentson-medlog-synthetic.json).
 
 AgentSON's contribution is the portable execution trace: which supported agent/runtime event occurred, what tools were invoked, what observations and outputs were recorded, and how the execution unfolded. MedLog's contribution is the medical-AI event structure: who or what interacted with the model, the target of the interaction, the inputs and artifacts, the model output, the downstream outcome and feedback.
 
@@ -271,7 +273,7 @@ The write-up reports its own prototype-specific model, training, evaluation and 
 
 ### What would need to be built
 
-1. **A MedLog adapter for AgentSON:** define a versioned mapping from supported AgentSON events to the MedLog nine-field event model.
+1. **A MedLog adapter for AgentSON:** implement and test the versioned mapping in the [interoperability contract](docs/interoperability/agentson-medlog-mapping-v0.1.md) against the authoritative MedLog and AgentSON schemas.
 2. **Correlation and identity:** specify event IDs, parent/child relationships, timestamps, patient/case references and cross-system correlation without leaking identifiers.
 3. **Source and transformation provenance:** preserve whether a value came from a device, EHR, human entry, OCR, retrieval or model inference; record units and transformations.
 4. **Outcome linkage:** distinguish model outputs from clinician actions and later verified outcomes. Do not infer an outcome from a recommendation.
