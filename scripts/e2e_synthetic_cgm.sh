@@ -26,15 +26,15 @@ echo "Preparing writable bind-mount directories for the non-root OTel Collector.
 mkdir -p "$SYSTEM/.volumes/medlog-otelcol-queue" "$SYSTEM/.volumes/event-receiver-db"
 chmod 0777 "$SYSTEM/.volumes/medlog-otelcol-queue" "$SYSTEM/.volumes/event-receiver-db"
 
-echo "Starting the upstream MedLog receiver, OTel Collector and ClickHouse stack..."
-"${COMPOSE[@]}" up -d --build
-
 cleanup() {
   if [[ "${MEDLOG_E2E_KEEP_STACK:-0}" != "1" ]]; then
     "${COMPOSE[@]}" down --remove-orphans || true
   fi
 }
 trap cleanup EXIT
+
+echo "Starting the upstream MedLog receiver, OTel Collector and ClickHouse stack..."
+"${COMPOSE[@]}" up -d --build
 
 echo "Waiting for the MedLog ClickHouse schema to be initialised..."
 deadline=$((SECONDS + MEDLOG_E2E_TIMEOUT))
