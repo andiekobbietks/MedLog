@@ -9,7 +9,7 @@ export MEDLOG_API_KEY="${MEDLOG_API_KEY:-$(python3 -c 'import secrets; print(sec
 export MEDLOG_API_URL="${MEDLOG_API_URL:-http://localhost:5000}"
 export MEDLOG_E2E_TIMEOUT="${MEDLOG_E2E_TIMEOUT:-120}"
 
-if [[ ! -d "$SYSTEM/.git" ]]; then
+if ! git -C "$SYSTEM" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   echo "The MedLog-system submodule is missing. Run: git submodule update --init system" >&2
   exit 2
 fi
