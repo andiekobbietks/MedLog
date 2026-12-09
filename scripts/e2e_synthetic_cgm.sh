@@ -32,6 +32,23 @@ cleanup() {
 }
 trap cleanup EXIT
 
+echo "Waiting for the MedLog ClickHouse schema to be initialised..."
+deadline=$((SECONDS + MEDLOG_E2E_TIMEOUT))
+schema_ready=0
+until [[ "$schema_ready" == "1" ]]; do
+  schema_ready="$("${COMPOSE[@]}" exec -T ch-server clickhouse-client --format=TSV --query \
+    "SELECT count() FROM system.tables WHERE database = 'medlog' AND name = 'medlog_events'" 2>/dev/null | tr -d '\\r' || true)"
+  schema_ready="${schema_ready:-0}"
+  if [[ "$schema_ready" == "1" ]]; then break; fi
+  if (( SECONDS >= deadline )); then
+    "${COMPOSE[@]}" ps || true
+    "${COMPOSE[@]}" logs --no-color --tail=120 ch-ddl-init ch-server || true
+    echo "MedLog ClickHouse DDL was not ready before timeout." >&2
+    exit 1
+  fi
+  sleep 2
+done
+
 echo "Waiting for authenticated receiver readiness..."
 deadline=$((SECONDS + MEDLOG_E2E_TIMEOUT))
 until curl --silent --show-error --fail -H "X-API-Key: $MEDLOG_API_KEY" "$MEDLOG_API_URL/docs" >/dev/null; do
