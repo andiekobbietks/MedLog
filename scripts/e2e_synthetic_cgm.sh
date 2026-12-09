@@ -43,7 +43,7 @@ cleanup() {
 trap cleanup EXIT
 
 echo "Starting the upstream MedLog receiver, OTel Collector and ClickHouse stack..."
-"${COMPOSE[@]}" up -d --build
+"${COMPOSE[@]}" up -d --build ch-server ch-ddl-init medlog-otelcol event-receiver
 
 echo "Waiting for the MedLog ClickHouse schema to be initialised..."
 deadline=$((SECONDS + MEDLOG_E2E_TIMEOUT))
