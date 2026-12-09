@@ -1,0 +1,83 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+SYSTEM="$ROOT/system"
+COMPOSE=(docker compose -f ClickStack/docker-compose.yml -f docker-compose.yml)
+export MEDLOG_API_KEY="${MEDLOG_API_KEY:-$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))')}"
+export MEDLOG_API_URL="${MEDLOG_API_URL:-http://localhost:5000}"
+export MEDLOG_E2E_TIMEOUT="${MEDLOG_E2E_TIMEOUT:-90}"
+
+cd "$SYSTEM"
+echo "Starting the upstream MedLog receiver, OTel Collector and ClickHouse stack..."
+"${COMPOSE[@]}" up -d --build
+
+cleanup() {
+  if [[ "${MEDLOG_E2E_KEEP_STACK:-0}" != "1" ]]; then
+    "${COMPOSE[@]}" down --remove-orphans || true
+  fi
+}
+trap cleanup EXIT
+
+echo "Waiting for authenticated receiver readiness..."
+deadline=$((SECONDS + MEDLOG_E2E_TIMEOUT))
+until curl --silent --show-error --fail -H "X-API-Key: $MEDLOG_API_KEY" "$MEDLOG_API_URL/docs" >/dev/null; do
+  if (( SECONDS >= deadline )); then
+    "${COMPOSE[@]}" ps || true
+    "${COMPOSE[@]}" logs --no-color --tail=120 event-receiver medlog-otelcol ch-server || true
+    echo "Receiver did not become ready before timeout." >&2
+    exit 1
+  fi
+  sleep 2
+done
+
+cd "$ROOT"
+echo "Generating and posting one synthetic CGM run..."
+demo_output="$(MEDLOG_API_URL="$MEDLOG_API_URL" MEDLOG_API_KEY="$MEDLOG_API_KEY" python3 -m integrations.agentson_medlog.demo --readings 12 --seed 20261209)"
+printf '%s\n' "$demo_output"
+run_id="$(printf '%s\n' "$demo_output" | sed -n 's/^MedLog run_id: //p' | tail -n 1)"
+if [[ ! "$run_id" =~ ^[0-9a-fA-F-]{36}$ ]]; then
+  echo "Could not extract a valid MedLog run_id from the adapter output." >&2
+  exit 1
+fi
+
+cd "$SYSTEM"
+echo "Waiting for the exact run_id to become visible in ClickHouse: $run_id"
+deadline=$((SECONDS + MEDLOG_E2E_TIMEOUT))
+event_count=0
+until [[ "$event_count" == "3" ]]; do
+  event_count="$("${COMPOSE[@]}" exec -T ch-server clickhouse-client --format=TSV --query \
+    "SELECT count() FROM medlog.medlog_events WHERE RunId = '$run_id'" 2>/dev/null | tr -d '\r' || true)"
+  event_count="${event_count:-0}"
+  if [[ "$event_count" == "3" ]]; then break; fi
+  if (( SECONDS >= deadline )); then
+    echo "Timed out waiting for three persisted events; observed count=$event_count" >&2
+    "${COMPOSE[@]}" logs --no-color --tail=160 event-receiver medlog-otelcol ch-server || true
+    exit 1
+  fi
+  sleep 2
+done
+
+rows="$("${COMPOSE[@]}" exec -T ch-server clickhouse-client --format=TSV --query \
+  "SELECT EventType, EventId, RunId FROM medlog.medlog_events WHERE RunId = '$run_id' ORDER BY Timestamp FORMAT TSV")"
+printf '%s\n' "$rows"
+
+python3 - "$run_id" <<'PY'
+import sys
+rows = [line.split("\t") for line in sys.stdin.read().splitlines() if line.strip()]
+expected = {"inference-start", "internal-artifact", "human-output"}
+actual = {row[0] for row in rows if len(row) == 3}
+ids = [row[1] for row in rows if len(row) == 3]
+runs = {row[2] for row in rows if len(row) == 3}
+if len(rows) != 3 or actual != expected or len(set(ids)) != 3 or runs != {sys.argv[1]}:
+    raise SystemExit(f"ClickHouse verification failed: rows={rows!r}")
+print(f"PASS: {len(rows)} unique MedLog events persisted for run {sys.argv[1]}.")
+PY
+
+summary="$("${COMPOSE[@]}" exec -T ch-server clickhouse-client --format=TSV --query \
+  "SELECT RunId, event_count, model_id FROM medlog.medlog_run_summary WHERE RunId = '$run_id' FORMAT TSV")"
+if [[ -z "$summary" ]]; then
+  echo "The raw event rows exist but the MedLog run summary has not materialised." >&2
+  exit 1
+fi
+printf 'Run summary: %s\n' "$summary"
