@@ -65,7 +65,7 @@ printf '%s\n' "$rows"
 CLICKHOUSE_ROWS="$rows" python3 - "$run_id" <<'PY'
 import os
 import sys
-rows = [line.split("\\t") for line in os.environ["CLICKHOUSE_ROWS"].splitlines() if line.strip()]
+rows = [line.split("\t") for line in os.environ["CLICKHOUSE_ROWS"].splitlines() if line.strip()]
 expected = {"inference-start", "internal-artifact", "human-output"}
 actual = {row[0] for row in rows if len(row) == 3}
 ids = [row[1] for row in rows if len(row) == 3]
