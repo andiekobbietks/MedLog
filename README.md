@@ -139,6 +139,8 @@ This fork is a research-code workspace associated with the upstream [MedLog proj
 
 The central connection is event provenance across a workflow: MedLog focuses on medical-AI interactions and downstream outcomes; [AgentSON](https://github.com/andiekobbietks/AgentSON) focuses on portable records of supported agent execution events. They are complementary formats, not interchangeable. This fork now contains a synthetic adapter prototype on the open integration branch; it is not a clinical integration or conformance certification.
 
+The implementation is documented in the [system design and invariant catalogue](docs/architecture/agentson-medlog-system-design.md), the [field-level mapping contract](docs/interoperability/agentson-medlog-mapping-v0.1.md), and the [synthetic integration guide](integrations/agentson_medlog/README.md). The runnable demo creates AgentSON v1.2 observations from a fictional continuous-glucose-monitoring stream and sends only the resulting synthetic model-interaction events to the existing MedLog receiver.
+
 ## Maintainer research: MedLog and AgentSON
 
 This fork is a research-code workspace associated with the upstream [MedLog project](https://github.com/mims-harvard/MedLog). It is not the canonical MedLog specification or reference system. The protocol, research findings, deployment context, AgentSON development history, local-machine experiments, MedGemma 2 context and proposed interoperability boundary are documented in **[MedLog, AgentSON and the path from local experiments to medical-AI observability](docs/research/agentson-medlog-intersection.md)**.
