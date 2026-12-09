@@ -51,7 +51,7 @@ flowchart TB
   FILE --> MAP
 
   subgraph ML["MedLog · medical-AI event layer"]
-    NINE["Nine fields: header · model · user · target · inputs · artifacts · outputs · outcomes · feedback"]
+    NINE["Nine fields: model · user · target · inputs · artifacts · outputs · outcomes · metadata · feedback"]
     SPEC["MedLog specification and reference system"]
     OBS["Workflow analysis · performance · safety signals · drift · outcomes"]
     NINE --> SPEC --> OBS
@@ -116,20 +116,28 @@ The relevance is the breadth of the workflow. A single patient encounter can gen
 
 The write-up reports its own prototype-specific model, training, evaluation and deployment claims. These should be assessed against the full write-up and independently validated before being treated as clinical evidence. Its described model is MedGemma 1.5 4B; it should not be conflated with MedGemma 2.
 
-### What would need to be built
+### What the open integration needs to build
 
-1. **A MedLog adapter for AgentSON:** define a versioned mapping from supported AgentSON events to the MedLog nine-field event model.
-2. **Correlation and identity:** specify event IDs, parent/child relationships, timestamps, patient/case references and cross-system correlation without leaking identifiers.
-3. **Source and transformation provenance:** preserve whether a value came from a device, EHR, human entry, OCR, retrieval or model inference; record units and transformations.
-4. **Outcome linkage:** distinguish model outputs from clinician actions and later verified outcomes. Do not infer an outcome from a recommendation.
-5. **Privacy and governance:** enforce lawful authority, consent where required, least privilege, data minimisation, retention, redaction and secure handling of sensitive health data.
-6. **Conformance and failure testing:** test missing events, duplicate delivery, clock skew, partial captures, failed tools, retries, schema evolution and provenance loss using synthetic data first.
-7. **Human-centred review:** make it possible for authorised reviewers to inspect a complete event chain without turning every event into an alert or overwhelming clinical staff.
+The first implementation is deliberately scoped as a synthetic, end-to-end prototype in this fork. The detailed system design, Mermaid diagrams, event mapping, invariants and unhappy-path matrix are in [the integration system design](docs/architecture/agentson-medlog-system-design.md). The runnable prototype lives in [integrations/agentson_medlog/](integrations/agentson_medlog/).
+
+1. **AgentSON adapter:** map supported v1.2 sensor observations and the actual demo-model invocation into MedLog's event contract without equating sensor readings with inference events.
+2. **Correlation and identity:** retain AgentSON session references and MedLog event/run/parent IDs while using synthetic subject identifiers.
+3. **Source and transformation provenance:** preserve timestamp, unit, reading type, source and synthetic status; record the derived feature artifact.
+4. **Outcome linkage:** leave outcomes absent unless an independent source verifies one. The synthetic demo does not fabricate outcomes.
+5. **Privacy and governance:** use synthetic data, outbound allow-lists, no credentials in records, and no claim that provenance creates consent or lawful authority.
+6. **Conformance and failure testing:** cover invalid data, duplicate IDs, receiver errors, timeouts and downstream persistence uncertainty.
+7. **Human-centred review:** the demo emits a human-output event only after it displays the synthetic result.
 
 ### Current status and boundary
 
-This architecture is a research proposal. This repository currently reproduces analyses and figures from MedLog's reported deployments; AgentSON is a separate project. There is no implemented AgentSON–MedLog adapter, no asserted MedLog conformance for AgentSON, and no clinical deployment or clinical validation claimed here. The MedLog specification and reference system remain authoritative for MedLog semantics.
+The open integration branch adds a synthetic AgentSON v1.2 → MedLog OpenAPI 0.1 adapter and CGM demonstration. It reuses the upstream MedLog-system receiver rather than replacing it. This is a software integration prototype, not a clinically validated system. It does not ingest real Libre exports, produce medical advice, create clinical outcomes or establish regulatory compliance. The MedLog specification and reference system remain authoritative for MedLog semantics.
 
+
+## Maintainer research: MedLog and AgentSON
+
+This fork is a research-code workspace associated with the upstream [MedLog project](https://github.com/mims-harvard/MedLog). It is not the canonical MedLog specification or reference system. The protocol, research findings, deployment context, AgentSON development history, local-machine experiments, MedGemma 2 context and proposed interoperability boundary are documented in **[MedLog, AgentSON and the path from local experiments to medical-AI observability](docs/research/agentson-medlog-intersection.md)**.
+
+The central connection is event provenance across a workflow: MedLog focuses on medical-AI interactions and downstream outcomes; [AgentSON](https://github.com/andiekobbietks/AgentSON) focuses on portable records of supported agent execution events. They are complementary formats, not interchangeable. This fork now contains a synthetic adapter prototype on the open integration branch; it is not a clinical integration or conformance certification.
 
 ## Maintainer research: MedLog and AgentSON
 
@@ -137,15 +145,9 @@ This fork is a research-code workspace associated with the upstream [MedLog proj
 
 The central connection is event provenance across a workflow: MedLog focuses on medical-AI interactions and downstream outcomes; [AgentSON](https://github.com/andiekobbietks/AgentSON) focuses on portable records of supported agent execution events. They are complementary research directions, not interchangeable formats. No adapter, conformance claim or clinical integration is currently asserted.
 
-## Maintainer research: MedLog and AgentSON
-
-This fork is a research-code workspace associated with the upstream [MedLog project](https://github.com/mims-harvard/MedLog). It is not the canonical MedLog specification or reference system. The protocol, research findings, deployment context, AgentSON development history, local-machine experiments, MedGemma 2 context and proposed interoperability boundary are documented in **[MedLog, AgentSON and the path from local experiments to medical-AI observability](docs/research/agentson-medlog-intersection.md)**.
-
-The central connection is event provenance across a workflow: MedLog focuses on medical-AI interactions and downstream outcomes; [AgentSON](https://github.com/andiekobbietks/AgentSON) focuses on portable records of supported agent execution events. They are complementary research directions, not interchangeable formats. No adapter, conformance claim or clinical integration is currently asserted.
 
 
-
-Modern computer systems rely on syslog, a universal protocol that records critical events across heterogeneous infrastructure. Healthcare's rapidly growing AI stack has no equivalent. As hospitals deploy large language models and other AI tools, they still lack a standard way to record how, when, by whom, and for whom these models are used. Without such records, it is difficult to measure real-world performance and outcomes, detect adverse events, or identify bias and dataset drift. Here we introduce MedLog, a protocol for event-level logging of medical AI. Each time an AI model interacts with a human, another algorithm, or an automated workflow, MedLog creates a record. Each record contains nine core fields: header, model, user, target, inputs, artifacts, outputs, outcomes, and feedback.
+Modern computer systems rely on syslog, a universal protocol that records critical events across heterogeneous infrastructure. Healthcare's rapidly growing AI stack has no equivalent. As hospitals deploy large language models and other AI tools, they still lack a standard way to record how, when, by whom, and for whom these models are used. Without such records, it is difficult to measure real-world performance and outcomes, detect adverse events, or identify bias and dataset drift. Here we introduce MedLog, a protocol for event-level logging of medical AI. Each time an AI model interacts with a human, another algorithm, or an automated workflow, MedLog creates a record. Each record contains nine core fields: model, user, target, inputs, artifacts, outputs, outcomes, metadata, and feedback.
 
 ![Overview of the MedLog protocol](docs/medlog-overview.webp)
 
