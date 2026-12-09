@@ -57,9 +57,22 @@ The sender posts, in order:
 
 It deliberately sends no `outcome` or `user-feedback` event. A sensor observation is not an inference, a model output is not a clinical outcome, and absence of feedback is not positive feedback.
 
+## Full synthetic end-to-end test
+
+With Docker Engine and Compose installed, initialise all submodules and run the automated stack test from the repository root:
+
+```bash
+git submodule update --init --recursive
+bash scripts/e2e_synthetic_cgm.sh
+```
+
+The script starts the existing MedLog reference receiver, OpenTelemetry Collector and ClickHouse stack; waits for authenticated receiver readiness; generates and posts a synthetic CGM run; then polls ClickHouse for the exact run ID. It asserts that exactly three unique event IDs are persisted with event types `inference-start`, `internal-artifact` and `human-output`, and checks the materialised run summary. It shuts the stack down when complete. Set `MEDLOG_E2E_KEEP_STACK=1` to leave the stack running for inspection.
+
+The GitHub Actions workflow runs this same Docker-backed path on pull requests, in addition to unit tests and tests against the actual FastAPI receiver.
+
 ## Verify persistence, not just HTTP acceptance
 
-The adapter reports `accepted_unverified` after HTTP 201. The upstream receiver can acknowledge a request before asynchronous OTLP export is durably visible in ClickHouse. This is documented in `system/DEBUG.md`. Therefore HTTP 201 alone is **not** end-to-end success.
+The adapter reports `accepted_unverified` after HTTP 201. The upstream receiver can acknowledge a request before asynchronous OTLP export is durably visible in ClickHouse. The end-to-end script therefore treats the ClickHouse rows and run summary, not HTTP 201, as the acceptance criteria.
 
 Copy the exact `run_id` printed by the demo and query ClickHouse from the `system/` directory:
 
