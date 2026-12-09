@@ -95,6 +95,10 @@ See [the system design](../../docs/architecture/agentson-medlog-system-design.md
 
 The prototype uses an explicit allow-list. It never exports AgentSON `thought` entries. It uses synthetic subject/session identifiers and `example.invalid` artifact URIs. No credentials are written to generated records.
 
+## Receiver reliability work still required
+
+The detailed receiver-side design and failure-injection acceptance criteria are documented in [the durable outbox implementation contract](../../docs/architecture/receiver-durable-outbox.md). This is a required change to the MedLog-system receiver source, not something the AgentSON adapter can claim to have fixed.
+
 ## Known upstream delivery limitation
 
 The current reference receiver records event IDs in SQLite before forwarding to OTLP. If downstream export fails, the API may already have returned 201 and a replay may be rejected as a duplicate. The adapter therefore does not blindly retry ambiguous timeouts and does not claim exactly-once delivery. A production-ready acknowledgement needs a durable outbox or equivalent receiver-side transactional delivery status.
