@@ -1,0 +1,32 @@
+name: AgentSON MedLog integration tests
+
+on:
+  pull_request:
+    paths:
+      - "integrations/agentson_medlog/**"
+      - "tests/test_agentson_medlog_integration.py"
+      - "examples/synthetic-cgm-session.agentson.json"
+      - ".github/workflows/agentson-medlog-integration.yml"
+  push:
+    branches: [main]
+    paths:
+      - "integrations/agentson_medlog/**"
+      - "tests/test_agentson_medlog_integration.py"
+      - "examples/synthetic-cgm-session.agentson.json"
+      - ".github/workflows/agentson-medlog-integration.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  synthetic-integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run contract and unhappy-path tests
+        run: python -m unittest discover -s tests -p "test_agentson_medlog_integration.py" -v
+      - name: Generate dry-run bundle
+        run: python -m integrations.agentson_medlog.demo --dry-run --readings 12 --seed 7
