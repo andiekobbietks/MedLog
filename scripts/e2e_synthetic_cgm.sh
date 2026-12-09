@@ -17,9 +17,18 @@ git -C "$SYSTEM" fetch origin "$MEDLOG_SYSTEM_REF"
 git -C "$SYSTEM" checkout --detach "$MEDLOG_SYSTEM_REF"
 git -C "$SYSTEM" submodule update --init --recursive
 
+# Some published MedLog-system snapshots declare ClickStack in .gitmodules
+# without a materialised gitlink. Fetch the documented, pinned public source
+# when the compose file is absent instead of silently skipping the real stack.
+if [[ ! -f "$SYSTEM/ClickStack/docker-compose.yml" ]]; then
+  rm -rf "$SYSTEM/ClickStack"
+  git clone --no-checkout https://github.com/ClickHouse/ClickStack.git "$SYSTEM/ClickStack"
+  git -C "$SYSTEM/ClickStack" checkout --detach 37e7be075c903a35901f079e53e6f46522c36326
+fi
+
 cd "$SYSTEM"
 if [[ ! -f ClickStack/docker-compose.yml || ! -f spec/openapi.yaml ]]; then
-  echo "The pinned MedLog-system snapshot is incomplete: ClickStack or spec submodule missing." >&2
+  echo "The pinned MedLog-system snapshot is incomplete: ClickStack or spec source missing." >&2
   exit 2
 fi
 echo "Preparing writable bind-mount directories for the non-root OTel Collector..."
