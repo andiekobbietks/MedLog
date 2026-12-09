@@ -36,6 +36,8 @@ jobs:
         run: |
           git config --global url."https://github.com/".insteadOf "git@github.com:"
           git submodule update --init system
+          git -C system fetch origin ece10656b0a23de4a06caf6d774a9da0c3990c92
+          git -C system checkout --detach ece10656b0a23de4a06caf6d774a9da0c3990c92
           git -C system submodule update --init --recursive
       - name: Install upstream receiver dependencies
         run: |
