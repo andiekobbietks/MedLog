@@ -1,6 +1,8 @@
 # AgentSON × MedLog interoperability contract (proposal v0.1)
 
-**Status:** Design proposal for review. Not an implementation, MedLog conformance claim, clinical integration, or clinical validation.
+**Status:** Versioned mapping contract with a synthetic CGM prototype in this fork. The prototype covers a deliberately narrow path and is not a complete runtime adapter, MedLog certification, clinical integration or clinical validation.
+
+The runnable implementation is in [integrations/agentson_medlog/](../../integrations/agentson_medlog/). Its system boundaries, diagrams, invariants and failure matrix are in [the system design](../architecture/agentson-medlog-system-design.md).
 
 ## Purpose and scope
 
@@ -10,7 +12,7 @@ This document turns the repository's layered observability diagram into an imple
 - **MedLog** remains the event protocol for medical-AI interactions and their workflow context.
 - **The adapter** creates links and selected MedLog events. It must not rewrite either source record or claim that one format is a lossless translation of the other.
 
-This proposal is based on the public AgentSON v1.2 schema and the MedLog OpenAPI 0.1 contract. Re-check both upstream specifications before implementing an adapter because they may evolve independently.
+This contract is based on the public AgentSON v1.2 schema and the MedLog OpenAPI 0.1 contract. The current implementation demonstrates synthetic CGM observation capture and a single explicitly simulated model invocation. Re-check both upstream specifications before extending the adapter because they may evolve independently.
 
 ## Core design rules
 
