@@ -1,0 +1,56 @@
+{
+  "event_id": "7b4c4b4a-8f4b-4d31-9f2a-0d4e3f2a1001",
+  "run_id": "7b4c4b4a-8f4b-4d31-9f2a-0d4e3f2a2001",
+  "parent_event_id": null,
+  "timestamp": "2026-12-08T10:15:30.125Z",
+  "medlog_version": "0.1",
+  "system_metadata": {
+    "app_name": "synthetic-clinical-assistant",
+    "latency_ms": 842
+  },
+  "model_instance": {
+    "model_id": "example-medical-model",
+    "model_version": "0.0.0-synthetic"
+  },
+  "user_identity": {
+    "caller_type": "service",
+    "caller_id": "urn:example:pseudonymous-caller:001"
+  },
+  "target_identity": {
+    "target_type": "document",
+    "target_id": "urn:example:pseudonymous-target:001"
+  },
+  "inputs": {
+    "input_uri": "https://example.invalid/synthetic-input/001"
+  },
+  "semantic_context": {
+    "session": {
+      "id": "synthetic-agentson-session-001"
+    },
+    "provenance": {
+      "entities": [
+        {
+          "id": "https://example.invalid/agentson/session/synthetic-agentson-session-001"
+        }
+      ],
+      "activities": [
+        {
+          "id": "https://example.invalid/agentson/entry/synthetic-entry-model-invocation"
+        }
+      ],
+      "agents": [
+        {
+          "id": "https://example.invalid/agent/synthetic-orchestrator",
+          "type": "SoftwareAgent"
+        }
+      ],
+      "relations": [
+        {
+          "type": "wasAssociatedWith",
+          "source": "https://example.invalid/agentson/entry/synthetic-entry-model-invocation",
+          "target": "https://example.invalid/agent/synthetic-orchestrator"
+        }
+      ]
+    }
+  }
+}

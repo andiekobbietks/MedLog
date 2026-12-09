@@ -1,0 +1,150 @@
+{
+  "$schema": "https://agentson.dev/schema/v1.2.json",
+  "version": "1.2",
+  "id": "synthetic-cgm-fixture-20261209",
+  "task": "Synthetic CGM observations for AgentSON × MedLog integration tests",
+  "tool": {
+    "name": "other",
+    "id": "synthetic-cgm",
+    "label": "Synthetic CGM Fixture",
+    "version": "0.1.0",
+    "session_id": "synthetic-cgm-fixture-20261209"
+  },
+  "agent": {
+    "id": "synthetic-cgm-fixture",
+    "name": "Synthetic CGM Fixture",
+    "model": "sensor"
+  },
+  "started_at": "2026-12-09T08:00:00.000Z",
+  "ended_at": "2026-12-09T08:25:00.000Z",
+  "entries": [
+    {
+      "type": "observation",
+      "timestamp": 1796803200000,
+      "text": "Synthetic CGM sample 1: 6.12 mmol/L",
+      "source": "sensor",
+      "agent": "synthetic-cgm-fixture",
+      "provenance": {
+        "confidence": "confirmed",
+        "source": "system"
+      },
+      "data": {
+        "value": 6.12,
+        "unit": "mmol/L",
+        "reading_type": "CGM",
+        "source_raw": "synthetic-sensor",
+        "timestamp_utc": "2026-12-09T08:00:00.000Z",
+        "timestamp_basis": "explicit-utc",
+        "synthetic": true
+      }
+    },
+    {
+      "type": "observation",
+      "timestamp": 1796803500000,
+      "text": "Synthetic CGM sample 2: 6.28 mmol/L",
+      "source": "sensor",
+      "agent": "synthetic-cgm-fixture",
+      "provenance": {
+        "confidence": "confirmed",
+        "source": "system"
+      },
+      "data": {
+        "value": 6.28,
+        "unit": "mmol/L",
+        "reading_type": "CGM",
+        "source_raw": "synthetic-sensor",
+        "timestamp_utc": "2026-12-09T08:05:00.000Z",
+        "timestamp_basis": "explicit-utc",
+        "synthetic": true
+      }
+    },
+    {
+      "type": "observation",
+      "timestamp": 1796803800000,
+      "text": "Synthetic CGM sample 3: 6.31 mmol/L",
+      "source": "sensor",
+      "agent": "synthetic-cgm-fixture",
+      "provenance": {
+        "confidence": "confirmed",
+        "source": "system"
+      },
+      "data": {
+        "value": 6.31,
+        "unit": "mmol/L",
+        "reading_type": "CGM",
+        "source_raw": "synthetic-sensor",
+        "timestamp_utc": "2026-12-09T08:10:00.000Z",
+        "timestamp_basis": "explicit-utc",
+        "synthetic": true
+      }
+    },
+    {
+      "type": "observation",
+      "timestamp": 1796804100000,
+      "text": "Synthetic CGM sample 4: 6.44 mmol/L",
+      "source": "sensor",
+      "agent": "synthetic-cgm-fixture",
+      "provenance": {
+        "confidence": "confirmed",
+        "source": "system"
+      },
+      "data": {
+        "value": 6.44,
+        "unit": "mmol/L",
+        "reading_type": "CGM",
+        "source_raw": "synthetic-sensor",
+        "timestamp_utc": "2026-12-09T08:15:00.000Z",
+        "timestamp_basis": "explicit-utc",
+        "synthetic": true
+      }
+    },
+    {
+      "type": "observation",
+      "timestamp": 1796804400000,
+      "text": "Synthetic CGM sample 5: 6.39 mmol/L",
+      "source": "sensor",
+      "agent": "synthetic-cgm-fixture",
+      "provenance": {
+        "confidence": "confirmed",
+        "source": "system"
+      },
+      "data": {
+        "value": 6.39,
+        "unit": "mmol/L",
+        "reading_type": "CGM",
+        "source_raw": "synthetic-sensor",
+        "timestamp_utc": "2026-12-09T08:20:00.000Z",
+        "timestamp_basis": "explicit-utc",
+        "synthetic": true
+      }
+    },
+    {
+      "type": "observation",
+      "timestamp": 1796804700000,
+      "text": "Synthetic CGM sample 6: 6.55 mmol/L",
+      "source": "sensor",
+      "agent": "synthetic-cgm-fixture",
+      "provenance": {
+        "confidence": "confirmed",
+        "source": "system"
+      },
+      "data": {
+        "value": 6.55,
+        "unit": "mmol/L",
+        "reading_type": "CGM",
+        "source_raw": "synthetic-sensor",
+        "timestamp_utc": "2026-12-09T08:25:00.000Z",
+        "timestamp_basis": "explicit-utc",
+        "synthetic": true
+      }
+    }
+  ],
+  "metrics": {
+    "total_readings": 6
+  },
+  "metadata": {
+    "synthetic": true,
+    "generator": "curated-fixture",
+    "source": "fictional"
+  }
+}
