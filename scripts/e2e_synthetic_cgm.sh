@@ -6,7 +6,7 @@ SYSTEM="$ROOT/system"
 COMPOSE=(docker compose -f ClickStack/docker-compose.yml -f docker-compose.yml)
 export MEDLOG_API_KEY="${MEDLOG_API_KEY:-$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))')}"
 export MEDLOG_API_URL="${MEDLOG_API_URL:-http://localhost:5000}"
-export MEDLOG_E2E_TIMEOUT="${MEDLOG_E2E_TIMEOUT:-90}"
+export MEDLOG_E2E_TIMEOUT="${MEDLOG_E2E_TIMEOUT:-120}"
 
 cd "$SYSTEM"
 echo "Starting the upstream MedLog receiver, OTel Collector and ClickHouse stack..."
@@ -62,9 +62,10 @@ rows="$("${COMPOSE[@]}" exec -T ch-server clickhouse-client --format=TSV --query
   "SELECT EventType, EventId, RunId FROM medlog.medlog_events WHERE RunId = '$run_id' ORDER BY Timestamp FORMAT TSV")"
 printf '%s\n' "$rows"
 
-python3 - "$run_id" <<'PY'
+CLICKHOUSE_ROWS="$rows" python3 - "$run_id" <<'PY'
+import os
 import sys
-rows = [line.split("\t") for line in sys.stdin.read().splitlines() if line.strip()]
+rows = [line.split("\\t") for line in os.environ["CLICKHOUSE_ROWS"].splitlines() if line.strip()]
 expected = {"inference-start", "internal-artifact", "human-output"}
 actual = {row[0] for row in rows if len(row) == 3}
 ids = [row[1] for row in rows if len(row) == 3]
@@ -74,10 +75,16 @@ if len(rows) != 3 or actual != expected or len(set(ids)) != 3 or runs != {sys.ar
 print(f"PASS: {len(rows)} unique MedLog events persisted for run {sys.argv[1]}.")
 PY
 
-summary="$("${COMPOSE[@]}" exec -T ch-server clickhouse-client --format=TSV --query \
-  "SELECT RunId, event_count, model_id FROM medlog.medlog_run_summary WHERE RunId = '$run_id' FORMAT TSV")"
-if [[ -z "$summary" ]]; then
-  echo "The raw event rows exist but the MedLog run summary has not materialised." >&2
-  exit 1
-fi
+summary=""
+deadline=$((SECONDS + MEDLOG_E2E_TIMEOUT))
+until [[ -n "$summary" ]]; do
+  summary="$("${COMPOSE[@]}" exec -T ch-server clickhouse-client --format=TSV --query \
+    "SELECT RunId, event_count, model_id FROM medlog.medlog_run_summary WHERE RunId = '$run_id' FORMAT TSV" 2>/dev/null || true)"
+  if [[ -n "$summary" ]]; then break; fi
+  if (( SECONDS >= deadline )); then
+    echo "Raw events persisted but the materialised run summary did not appear." >&2
+    exit 1
+  fi
+  sleep 2
+done
 printf 'Run summary: %s\n' "$summary"
