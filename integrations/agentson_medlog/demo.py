@@ -157,7 +157,8 @@ def build_medlog_events(session: dict[str, Any]) -> dict[str, Any]:
     inference_id = _uuid()
     artifact_id = _uuid()
     output_id = _uuid()
-    timestamp = _iso_utc(datetime.now(timezone.utc))
+    event_time = datetime.now(timezone.utc)
+    timestamp = _iso_utc(event_time)
     source_uri = f"https://example.invalid/agentson/sessions/{session['id']}.json"
     artifact_uri = f"https://example.invalid/agentson-medlog/artifacts/{artifact_id}.json"
     output_uri = f"https://example.invalid/agentson-medlog/outputs/{output_id}.txt"
@@ -193,7 +194,7 @@ def build_medlog_events(session: dict[str, Any]) -> dict[str, Any]:
         **common,
         "event_id": artifact_id,
         "parent_event_id": inference_id,
-        "timestamp": timestamp,
+        "timestamp": _iso_utc(event_time + timedelta(milliseconds=1)),
         "artifact": {
             "artifact_type": "other",
             "artifact_uri": artifact_uri,
@@ -210,7 +211,7 @@ def build_medlog_events(session: dict[str, Any]) -> dict[str, Any]:
         **common,
         "event_id": output_id,
         "parent_event_id": inference_id,
-        "timestamp": timestamp,
+        "timestamp": _iso_utc(event_time + timedelta(milliseconds=2)),
         "output": {"output_type": "text", "output_uri": output_uri, "summary": output_summary},
     }
     return {
